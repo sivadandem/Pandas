@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas DataFrame — Complete Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0a0a; --bg2:#111111; --bg3:#181818; --bg4:#222222;
+    --border:#2a2a2a; --border2:#383838;
+    --text:#e8e8e8; --muted:#888888; --hint:#555555;
+    --mono:'JetBrains Mono',monospace; --sans:'Space Grotesk',sans-serif;
+    --purple:#a78bfa; --purple-bg:#1e1730; --purple-dim:#7c5ddb;
+    --teal:#34d399;   --teal-bg:#0d2419;   --teal-dim:#22a076;
+    --amber:#fbbf24;  --amber-bg:#231a07;  --amber-dim:#c99a10;
+    --coral:#fb7185;  --coral-bg:#230d12;  --coral-dim:#d04a61;
+    --blue:#60a5fa;   --blue-bg:#0d1a2e;   --blue-dim:#3b82c4;
+    --green:#86efac;  --green-bg:#0c2018;  --green-dim:#4ade80;
+    --pink:#f472b6;   --pink-bg:#22102b;   --pink-dim:#c026a3;
+    --red:#f87171;    --red-bg:#220d0d;    --red-dim:#dc2626;
+    --orange:#fb923c; --orange-bg:#1f1107; --orange-dim:#c2601c;
+    --cyan:#22d3ee;   --cyan-bg:#071b1f;   --cyan-dim:#0e9ab5;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--bg2)}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+  @keyframes barGrow{from{width:0}to{width:var(--w)}}
+  @keyframes glow{0%,100%{text-shadow:0 0 8px currentColor}50%{text-shadow:0 0 22px currentColor,0 0 44px currentColor}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+  .page{max-width:940px;margin:0 auto;padding:2rem 1.25rem 5rem}
+
+  .hero{text-align:center;padding:3.5rem 1rem 2.5rem;position:relative;animation:fadeUp .7s ease both}
+  .hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:1px;height:60px;background:linear-gradient(to bottom,transparent,var(--blue))}
+  .hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--blue);text-transform:uppercase;margin-bottom:1rem;animation:glow 3s ease-in-out infinite}
+  .hero-title{font-size:clamp(28px,5vw,42px);font-weight:600;letter-spacing:-1px;color:var(--text);margin-bottom:.5rem}
+  .hero-title span{color:var(--blue)}
+  .hero-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:2rem}
+  .pill{padding:4px 12px;border-radius:20px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;border:1px solid;cursor:default;transition:transform .15s}
+  .pill:hover{transform:translateY(-2px)}
+
+  .nav-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-bottom:2.5rem;animation:fadeUp .5s .15s ease both;opacity:0;animation-fill-mode:forwards}
+  .nav-btn{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:11px;font-family:var(--sans);color:var(--text);cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .12s}
+  .nav-btn:hover{background:var(--bg3);border-color:var(--border2);transform:translateY(-2px)}
+  .nav-btn .nb-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:9px;font-weight:600;margin-right:5px;font-family:var(--mono)}
+  .nav-btn .nb-sub{display:block;font-size:9px;color:var(--muted);margin-top:2px;padding-left:25px}
+
+  .section{margin-bottom:1.8rem;opacity:0;animation:fadeUp .5s ease both;animation-play-state:paused}
+  .section.visible{animation-play-state:running}
+
+  .sec-head{display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:10px 10px 0 0;border:1px solid;border-bottom:none}
+  .sec-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:600;flex-shrink:0}
+  .sec-title{font-size:13px;font-weight:600}
+  .sec-tag{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.5px;padding:2px 8px;border-radius:10px}
+
+  .sec-body{border:1px solid;border-top:none;border-radius:0 0 10px 10px;overflow:hidden}
+  .row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:none}
+  .row.full{grid-template-columns:1fr}
+  .row.three{grid-template-columns:1fr 1fr 1fr}
+  .cell{padding:12px 15px;border-right:1px solid var(--border)}
+  .cell:last-child{border-right:none}
+  .clabel{font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:var(--hint);text-transform:uppercase;margin-bottom:6px;font-weight:500}
+
+  pre{font-family:var(--mono);font-size:11.5px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word}
+  .kw{color:var(--purple)} .fn{color:var(--teal)} .str{color:var(--amber)} .cm{color:var(--hint);font-style:italic} .num{color:var(--blue)} .op{color:var(--coral)}
+
+  .note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:5px;border-left:2px solid var(--border2);padding-left:8px}
+  .tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:500;margin:2px 2px 0 0;font-family:var(--mono);letter-spacing:.3px}
+  .alt{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 11px;margin-top:7px;font-size:11px;color:var(--muted);line-height:1.7}
+  .alt b{color:var(--text);font-weight:600}
+  .warn-box{background:var(--amber-bg);border:1px solid var(--amber-dim);border-radius:7px;padding:8px 11px;margin-top:7px}
+  .warn-box p{font-size:11px;color:var(--amber);line-height:1.6}
+  .info-box{background:var(--blue-bg);border:1px solid var(--blue-dim);border-radius:7px;padding:8px 11px;margin-top:7px}
+  .info-box p{font-size:11px;color:var(--blue);line-height:1.6}
+  .success-box{background:var(--green-bg);border:1px solid var(--green-dim);border-radius:7px;padding:8px 11px;margin-top:7px}
+  .success-box p{font-size:11px;color:var(--green);line-height:1.6}
+
+  .live-demo{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px}
+  .live-title{font-family:var(--mono);font-size:9px;color:var(--hint);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px}
+
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .bar-label{font-family:var(--mono);font-size:10px;color:var(--muted);width:60px;text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:12px;border-radius:3px;background:var(--border);overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar-val{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--text);width:40px}
+
+  .mini-table{width:100%;font-size:11px;border-collapse:collapse}
+  .mini-table th{font-family:var(--mono);font-size:9px;letter-spacing:.6px;color:var(--hint);text-transform:uppercase;padding:4px 8px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+  .mini-table td{padding:5px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+  .mini-table tr:last-child td{border-bottom:none}
+  .mini-table .muted{color:var(--muted);font-size:10px}
+  .mini-table td:first-child{font-family:var(--mono);font-size:10px}
+
+  .df-vis{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:8px;font-family:var(--mono);font-size:11px}
+  .df-head{display:grid;background:var(--bg4);border-bottom:1px solid var(--border2)}
+  .df-row{display:grid;border-bottom:1px solid var(--border)}
+  .df-row:last-child{border-bottom:none}
+  .df-row:hover{background:var(--bg3)}
+  .df-cell{padding:5px 10px;border-right:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .df-cell:last-child{border-right:none}
+  .df-head .df-cell{color:var(--blue);font-weight:600;font-size:10px}
+  .df-idx{color:var(--hint);font-size:10px}
+
+  .interactive-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+  .interactive-row label{font-size:11px;color:var(--muted);font-family:var(--mono)}
+  .interactive-row input[type=range]{-webkit-appearance:none;width:110px;height:4px;border-radius:2px;background:var(--border2);outline:none;cursor:pointer}
+  .interactive-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--blue);cursor:pointer;transition:transform .15s}
+  .interactive-row input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+  .interactive-row span{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--blue);min-width:30px}
+
+  .search-bar{display:flex;gap:8px;margin-top:10px}
+  .search-bar input{flex:1;font-size:12px;font-family:var(--mono);padding:7px 11px;border:1px solid var(--border2);border-radius:7px;background:var(--bg3);color:var(--text);outline:none;transition:border-color .2s}
+  .search-bar input:focus{border-color:var(--blue)}
+  .search-bar input::placeholder{color:var(--hint)}
+
+  .prop-btn{font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:5px;border:1px solid var(--border2);background:var(--bg);color:var(--teal);cursor:pointer;transition:background .15s,border-color .15s}
+  .prop-btn:hover{background:var(--bg4);border-color:var(--teal-dim)}
+  #prop-result{font-size:11px;color:var(--muted);padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;min-height:44px;transition:border-color .3s;font-family:var(--mono)}
+
+  .join-vis{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-top:8px}
+  .join-box{border:1px solid var(--border);border-radius:6px;overflow:hidden;font-family:var(--mono);font-size:10px}
+  .join-head{background:var(--bg4);padding:4px 8px;color:var(--blue);font-weight:600;border-bottom:1px solid var(--border)}
+  .join-row{padding:3px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+  .join-row:last-child{border-bottom:none}
+  .join-row.hl{background:var(--teal-bg);color:var(--teal)}
+  .join-arrow{text-align:center;font-family:var(--mono);color:var(--blue);font-size:18px}
+  .join-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .join-tab{padding:4px 10px;border-radius:5px;font-family:var(--mono);font-size:10px;border:1px solid var(--border2);background:var(--bg3);color:var(--muted);cursor:pointer;transition:all .15s}
+  .join-tab.active{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+
+  #no-results{display:none;text-align:center;padding:24px;font-family:var(--mono);font-size:12px;color:var(--hint)}
+  #scrolltop{position:fixed;bottom:24px;right:24px;width:38px;height:38px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--blue);opacity:0;transition:opacity .3s,transform .2s;font-family:var(--mono);z-index:100}
+  #scrolltop.visible{opacity:1}
+  #scrolltop:hover{transform:translateY(-2px)}
+
+  body::after{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:9999}
+  .footer{text-align:center;padding:2rem 0 1rem;font-family:var(--mono);font-size:10px;color:var(--hint);letter-spacing:1px}
+
+  @media(max-width:600px){
+    .row{grid-template-columns:1fr}
+    .row.three{grid-template-columns:1fr}
+    .cell{border-right:none;border-bottom:1px solid var(--border)}
+    .cell:last-child{border-bottom:none}
+    .nav-strip{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+    .join-vis{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">pandas · dataframe · complete reference</div>
+  <h1 class="hero-title">Pandas <span>DataFrame</span><br>Cheatsheet</h1>
+  <p class="hero-sub">Every method · explained · with alternatives · animated &amp; interactive</p>
+  <div class="pills">
+    <span class="pill" style="color:var(--blue);border-color:var(--blue-dim);background:var(--blue-bg)">Create</span>
+    <span class="pill" style="color:var(--teal);border-color:var(--teal-dim);background:var(--teal-bg)">Explore</span>
+    <span class="pill" style="color:var(--purple);border-color:var(--purple-dim);background:var(--purple-bg)">Select</span>
+    <span class="pill" style="color:var(--red);border-color:var(--red-dim);background:var(--red-bg)">Filter</span>
+    <span class="pill" style="color:var(--green);border-color:var(--green-dim);background:var(--green-bg)">Modify</span>
+    <span class="pill" style="color:var(--amber);border-color:var(--amber-dim);background:var(--amber-bg)">Clean</span>
+    <span class="pill" style="color:var(--pink);border-color:var(--pink-dim);background:var(--pink-bg)">GroupBy</span>
+    <span class="pill" style="color:var(--coral);border-color:var(--coral-dim);background:var(--coral-bg)">Merge</span>
+    <span class="pill" style="color:var(--cyan);border-color:var(--cyan-dim);background:var(--cyan-bg)">Pivot</span>
+    <span class="pill" style="color:var(--orange);border-color:var(--orange-dim);background:var(--orange-bg)">Apply</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-strip">
+  <button class="nav-btn" onclick="goTo('s1')"><span class="nb-num" style="background:var(--blue-bg);color:var(--blue)">1</span>Create<span class="nb-sub">7 ways to build</span></button>
+  <button class="nav-btn" onclick="goTo('s2')"><span class="nb-num" style="background:var(--teal-bg);color:var(--teal)">2</span>Explore<span class="nb-sub">head, info, describe</span></button>
+  <button class="nav-btn" onclick="goTo('s3')"><span class="nb-num" style="background:var(--purple-bg);color:var(--purple)">3</span>Select Cols<span class="nb-sub">[], drop, columns</span></button>
+  <button class="nav-btn" onclick="goTo('s4')"><span class="nb-num" style="background:var(--coral-bg);color:var(--coral)">4</span>Select Rows<span class="nb-sub">loc, iloc, at</span></button>
+  <button class="nav-btn" onclick="goTo('s5')"><span class="nb-num" style="background:var(--red-bg);color:var(--red)">5</span>Filter<span class="nb-sub">bool, query, isin</span></button>
+  <button class="nav-btn" onclick="goTo('s6')"><span class="nb-num" style="background:var(--green-bg);color:var(--green)">6</span>Add/Remove<span class="nb-sub">cols &amp; rows</span></button>
+  <button class="nav-btn" onclick="goTo('s7')"><span class="nb-num" style="background:var(--blue-bg);color:var(--blue)">7</span>Sort<span class="nb-sub">values, index</span></button>
+  <button class="nav-btn" onclick="goTo('s8')"><span class="nb-num" style="background:var(--purple-bg);color:var(--purple)">8</span>Rename<span class="nb-sub">columns, index</span></button>
+  <button class="nav-btn" onclick="goTo('s9')"><span class="nb-num" style="background:var(--amber-bg);color:var(--amber)">9</span>Missing Data<span class="nb-sub">NaN, fillna, drop</span></button>
+  <button class="nav-btn" onclick="goTo('s10')"><span class="nb-num" style="background:var(--teal-bg);color:var(--teal)">10</span>Data Types<span class="nb-sub">astype, to_numeric</span></button>
+  <button class="nav-btn" onclick="goTo('s11')"><span class="nb-num" style="background:var(--pink-bg);color:var(--pink)">11</span>String Ops<span class="nb-sub">.str accessor</span></button>
+  <button class="nav-btn" onclick="goTo('s12')"><span class="nb-num" style="background:var(--amber-bg);color:var(--amber)">12</span>DateTime<span class="nb-sub">.dt accessor</span></button>
+  <button class="nav-btn" onclick="goTo('s13')"><span class="nb-num" style="background:var(--pink-bg);color:var(--pink)">13</span>GroupBy<span class="nb-sub">agg, transform</span></button>
+  <button class="nav-btn" onclick="goTo('s14')"><span class="nb-num" style="background:var(--coral-bg);color:var(--coral)">14</span>Merge / Join<span class="nb-sub">concat, merge</span></button>
+  <button class="nav-btn" onclick="goTo('s15')"><span class="nb-num" style="background:var(--cyan-bg);color:var(--cyan)">15</span>Pivot<span class="nb-sub">pivot_table, melt</span></button>
+  <button class="nav-btn" onclick="goTo('s16')"><span class="nb-num" style="background:var(--orange-bg);color:var(--orange)">16</span>Apply/Map<span class="nb-sub">apply, map, lambda</span></button>
+  <button class="nav-btn" onclick="goTo('s17')"><span class="nb-num" style="background:var(--blue-bg);color:var(--blue)">17</span>Window Fns<span class="nb-sub">rolling, expanding</span></button>
+  <button class="nav-btn" onclick="goTo('s18')"><span class="nb-num" style="background:var(--purple-bg);color:var(--purple)">18</span>MultiIndex<span class="nb-sub">advanced indexing</span></button>
+  <button class="nav-btn" onclick="goTo('s19')"><span class="nb-num" style="background:var(--green-bg);color:var(--green)">19</span>Performance<span class="nb-sub">vectorize, query</span></button>
+  <button class="nav-btn" onclick="goTo('s20')"><span class="nb-num" style="background:var(--teal-bg);color:var(--teal)">20</span>Read/Write<span class="nb-sub">csv, excel, sql</span></button>
+  <button class="nav-btn" onclick="goTo('s21')"><span class="nb-num" style="background:var(--bg3);color:var(--muted)">21</span>Quick Ref<span class="nb-sub">search all methods</span></button>
+</div>
+
+<!-- ══════════════════ SECTION 1 — CREATE ══════════════════ -->
+<div class="section" id="s1">
+  <div class="sec-head" style="background:var(--blue-bg);border-color:var(--blue-dim)">
+    <div class="sec-num" style="background:var(--blue);color:#0a0a0a">1</div>
+    <div class="sec-title" style="color:var(--blue)">Creating a DataFrame</div>
+    <span class="sec-tag" style="background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-dim)">foundation</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--blue-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">from dict of lists (most common)</div>
+        <pre>df = pd.<span class="fn">DataFrame</span>({
+    <span class="str">'name'</span>:  [<span class="str">'Alice'</span>,<span class="str">'Bob'</span>,<span class="str">'Charlie'</span>],
+    <span class="str">'age'</span>:   [<span class="num">25</span>, <span class="num">30</span>, <span class="num">22</span>],
+    <span class="str">'score'</span>: [<span class="num">90</span>, <span class="num">85</span>, <span class="num">92</span>]
+})</pre>
+        <div class="df-vis" style="margin-top:8px">
+          <div class="df-head" style="grid-template-columns:40px 90px 50px 60px">
+            <div class="df-cell df-idx"> </div>
+            <div class="df-cell">name</div>
+            <div class="df-cell">age</div>
+            <div class="df-cell">score</div>
+          </div>
+          <div class="df-row" style="grid-template-columns:40px 90px 50px 60px">
+            <div class="df-cell df-idx">0</div><div class="df-cell">Alice</div><div class="df-cell">25</div><div class="df-cell" style="color:var(--teal)">90</div>
+          </div>
+          <div class="df-row" style="grid-template-columns:40px 90px 50px 60px">
+            <div class="df-cell df-idx">1</div><div class="df-cell">Bob</div><div class="df-cell">30</div><div class="df-cell" style="color:var(--teal)">85</div>
+          </div>
+          <div class="df-row" style="grid-template-columns:40px 90px 50px 60px">
+            <div class="df-cell df-idx">2</div><div class="df-cell">Charlie</div><div class="df-cell">22</div><div class="df-cell" style="color:var(--teal)">92</div>
+          </div>
+        </div>
+      </div>
+      <div class="cell">
+        <div class="clabel">from list of dicts</div>
+        <pre>data = [
+  {<span class="str">'name'</span>:<span class="str">'Alice'</span>,<span class="str">'age'</span>:<span class="num">25</span>,<span class="str">'score'</span>:<span class="num">90</span>},
+  {<span class="str">'name'</span>:<span class="str">'Bob'</span>,  <span class="str">'age'</span>:<span class="num">30</span>,<span class="str">'score'</span>:<span class="num">85</span>}
+]
+df = pd.<span class="fn">DataFrame</span>(data)</pre>
+        <div class="note">Each dict is a row. Missing keys become NaN. Great for API response data.</div>
+        <div class="clabel" style="margin-top:12px">from list of lists</div>
+        <pre>df = pd.<span class="fn">DataFrame</span>(
+  [[<span class="str">'Alice'</span>,<span class="num">25</span>,<span class="num">90</span>],[<span class="str">'Bob'</span>,<span class="num">30</span>,<span class="num">85</span>]],
+  columns=[<span class="str">'name'</span>,<span class="str">'age'</span>,<span class="str">'score'</span>]
+)</pre>
+        <div class="clabel" style="margin-top:12px">from numpy array</div>
+        <pre>arr = np.array([[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>],[<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>]])
+df = pd.<span class="fn">DataFrame</span>(arr, columns=[<span class="str">'A'</span>,<span class="str">'B'</span>,<span class="str">'C'</span>])</pre>
+      </div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">from series (concat)</div>
+        <pre>s1 = pd.<span class="fn">Series</span>([<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>], name=<span class="str">'A'</span>)
+s2 = pd.<span class="fn">Series</span>([<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>], name=<span class="str">'B'</span>)
+df = pd.<span class="fn">concat</span>([s1, s2], axis=<span class="num">1</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">empty df &amp; with custom index</div>
+        <pre><span class="cm"># Empty with defined columns</span>
+df = pd.<span class="fn">DataFrame</span>(columns=[<span class="str">'name'</span>,<span class="str">'age'</span>])
+
+<span class="cm"># Custom row index</span>
+df = pd.<span class="fn">DataFrame</span>(
+  {<span class="str">'score'</span>:[<span class="num">90</span>,<span class="num">85</span>,<span class="num">92</span>]},
+  index=[<span class="str">'alice'</span>,<span class="str">'bob'</span>,<span class="str">'charlie'</span>]
+)</pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">DataFrame attributes</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px;margin-top:5px">
+          <pre>df.<span class="fn">shape</span>    <span class="cm"># (3, 3) → (rows, cols)</span>
+df.<span class="fn">columns</span>  <span class="cm"># Index(['name','age','score'])</span>
+df.<span class="fn">index</span>    <span class="cm"># RangeIndex(start=0,stop=3)</span>
+df.<span class="fn">dtypes</span>   <span class="cm"># dtype per column</span></pre>
+          <pre>df.<span class="fn">size</span>     <span class="cm"># 9 → total elements</span>
+df.<span class="fn">ndim</span>     <span class="cm"># 2 → always for DataFrame</span>
+df.<span class="fn">values</span>   <span class="cm"># underlying NumPy array</span>
+df.<span class="fn">empty</span>    <span class="cm"># True if no elements</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 2 — EXPLORE ══════════════════ -->
+<div class="section" id="s2">
+  <div class="sec-head" style="background:var(--teal-bg);border-color:var(--teal-dim)">
+    <div class="sec-num" style="background:var(--teal);color:#0a0a0a">2</div>
+    <div class="sec-title" style="color:var(--teal)">Exploring Data</div>
+    <span class="sec-tag" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-dim)">EDA first step</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--teal-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">quick look</div>
+        <pre>df.<span class="fn">head</span>()           <span class="cm"># first 5 rows</span>
+df.<span class="fn">head</span>(<span class="num">10</span>)         <span class="cm"># first 10 rows</span>
+df.<span class="fn">tail</span>()           <span class="cm"># last 5 rows</span>
+df.<span class="fn">tail</span>(<span class="num">3</span>)          <span class="cm"># last 3 rows</span>
+df.<span class="fn">sample</span>(<span class="num">5</span>)        <span class="cm"># 5 random rows</span>
+df.<span class="fn">sample</span>(frac=<span class="num">0.1</span>) <span class="cm"># random 10%</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">structure &amp; types</div>
+        <pre>df.<span class="fn">info</span>()      <span class="cm"># dtypes + null counts + memory</span>
+df.<span class="fn">describe</span>()  <span class="cm"># stats for numeric columns</span>
+df.<span class="fn">describe</span>(include=<span class="str">'all'</span>)   <span class="cm"># all cols</span>
+df.<span class="fn">describe</span>(include=<span class="str">'object'</span>) <span class="cm"># strings</span>
+df.<span class="fn">shape</span>       <span class="cm"># (rows, cols)</span>
+df.<span class="fn">dtypes</span>      <span class="cm"># type per column</span>
+df.<span class="fn">columns</span>     <span class="cm"># column names</span></pre>
+      </div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">counts &amp; frequencies</div>
+        <pre>df.<span class="fn">count</span>()                      <span class="cm"># non-null per col</span>
+df.<span class="fn">nunique</span>()                    <span class="cm"># unique count per col</span>
+df[<span class="str">'col'</span>].<span class="fn">value_counts</span>()        <span class="cm"># frequency table</span>
+df[<span class="str">'col'</span>].<span class="fn">value_counts</span>(normalize=<span class="kw">True</span>)
+df.<span class="fn">isnull</span>().<span class="fn">sum</span>()               <span class="cm"># NaN count per col</span>
+df.<span class="fn">memory_usage</span>(deep=<span class="kw">True</span>)      <span class="cm"># bytes per col</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">interactive property inspector</div>
+        <div class="live-demo">
+          <div class="live-title">click a method/property</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">
+            <button class="prop-btn" onclick="showProp('shape','(3, 3)','Tuple (rows, cols). Check this first — tells you the size of your data.')">shape</button>
+            <button class="prop-btn" onclick="showProp('info()','&lt;class info&gt;','Prints: col names, non-null counts, dtypes, memory. Best single call for first look.')">info()</button>
+            <button class="prop-btn" onclick="showProp('describe()','count/mean/std/min/25%/50%/75%/max','Statistical summary for ALL numeric columns at once.')">describe()</button>
+            <button class="prop-btn" onclick="showProp('dtypes','name: object, age: int64, score: int64','Data type per column. Wrong dtype = bugs. Always check early.')">dtypes</button>
+            <button class="prop-btn" onclick="showProp('nunique()','name: 3, age: 3, score: 3','Number of DISTINCT values per column. Low nunique = categorical candidate.')">nunique()</button>
+            <button class="prop-btn" onclick="showProp('memory_usage(deep=True)','Index: 128, name: 213, age: 24...','Memory in bytes per column. deep=True counts string content too.')">memory</button>
+          </div>
+          <div id="prop-result">Click any method above to inspect it</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 3 — SELECT COLUMNS ══════════════════ -->
+<div class="section" id="s3">
+  <div class="sec-head" style="background:var(--purple-bg);border-color:var(--purple-dim)">
+    <div class="sec-num" style="background:var(--purple);color:#0a0a0a">3</div>
+    <div class="sec-title" style="color:var(--purple)">Selecting Columns</div>
+    <span class="sec-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim)">column access</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--purple-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">single column → Series</div>
+        <pre>df[<span class="str">'name'</span>]       <span class="cm"># returns Series</span>
+df.<span class="fn">name</span>          <span class="cm"># dot notation (avoid spaces)</span></pre>
+        <div class="note">Dot notation breaks when column name has spaces or conflicts with a DataFrame method (like df.count). Use [] for safety.</div>
+        <div class="clabel" style="margin-top:10px">multiple columns → DataFrame</div>
+        <pre>df[[<span class="str">'name'</span>,<span class="str">'score'</span>]]   <span class="cm"># double brackets!</span>
+cols = [<span class="str">'name'</span>,<span class="str">'score'</span>]
+df[cols]               <span class="cm"># same, using variable</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">all columns except some</div>
+        <pre>df.<span class="fn">drop</span>(columns=[<span class="str">'score'</span>])
+df[df.columns.<span class="fn">difference</span>([<span class="str">'score'</span>])]
+
+<span class="cm"># Select by dtype</span>
+df.<span class="fn">select_dtypes</span>(include=<span class="str">'number'</span>)
+df.<span class="fn">select_dtypes</span>(include=<span class="str">'object'</span>)
+df.<span class="fn">select_dtypes</span>(exclude=<span class="str">'float'</span>)
+
+<span class="cm"># Select by column name pattern</span>
+df.<span class="fn">filter</span>(like=<span class="str">'sales'</span>)      <span class="cm"># contains 'sales'</span>
+df.<span class="fn">filter</span>(regex=<span class="str">'^q'</span>)       <span class="cm"># starts with q</span></pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">reorder columns</div>
+        <pre>df = df[[<span class="str">'score'</span>,<span class="str">'name'</span>,<span class="str">'age'</span>]]          <span class="cm"># manual reorder</span>
+df = df[sorted(df.columns)]               <span class="cm"># alphabetical</span>
+df = df[[<span class="str">'name'</span>] + [c <span class="kw">for</span> c <span class="kw">in</span> df.columns <span class="kw">if</span> c != <span class="str">'name'</span>]] <span class="cm"># name first</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 4 — SELECT ROWS ══════════════════ -->
+<div class="section" id="s4">
+  <div class="sec-head" style="background:var(--coral-bg);border-color:var(--coral-dim)">
+    <div class="sec-num" style="background:var(--coral);color:#0a0a0a">4</div>
+    <div class="sec-title" style="color:var(--coral)">Selecting Rows — loc, iloc, at</div>
+    <span class="sec-tag" style="background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral-dim)">row access</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--coral-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">.loc — label based (INCLUSIVE)</div>
+        <pre>df.<span class="fn">loc</span>[<span class="num">0</span>]              <span class="cm"># row label 0</span>
+df.<span class="fn">loc</span>[<span class="num">0</span>:<span class="num">2</span>]           <span class="cm"># rows 0,1,2 (end inclusive!)</span>
+df.<span class="fn">loc</span>[<span class="num">0</span>, <span class="str">'name'</span>]     <span class="cm"># single value</span>
+df.<span class="fn">loc</span>[<span class="num">0</span>:<span class="num">2</span>, <span class="str">'name'</span>:<span class="str">'age'</span>]  <span class="cm"># rows + cols</span>
+df.<span class="fn">loc</span>[[<span class="num">0</span>,<span class="num">2</span>], <span class="str">'name'</span>] <span class="cm"># rows 0 and 2</span>
+df.<span class="fn">at</span>[<span class="num">0</span>, <span class="str">'name'</span>]      <span class="cm"># fastest single cell</span></pre>
+        <div class="note">.loc slice end is INCLUSIVE. So df.loc[0:2] returns 3 rows (0, 1, 2).</div>
+      </div>
+      <div class="cell">
+        <div class="clabel">.iloc — position based (EXCLUSIVE end)</div>
+        <pre>df.<span class="fn">iloc</span>[<span class="num">0</span>]            <span class="cm"># first row</span>
+df.<span class="fn">iloc</span>[<span class="num">0</span>:<span class="num">2</span>]          <span class="cm"># rows 0,1 (end exclusive)</span>
+df.<span class="fn">iloc</span>[<span class="num">0</span>, <span class="num">1</span>]         <span class="cm"># row 0, col 1</span>
+df.<span class="fn">iloc</span>[-<span class="num">1</span>]           <span class="cm"># last row</span>
+df.<span class="fn">iloc</span>[:, <span class="num">0</span>]         <span class="cm"># all rows, first col</span>
+df.<span class="fn">iloc</span>[<span class="num">0</span>:<span class="num">3</span>, <span class="num">0</span>:<span class="num">2</span>]     <span class="cm"># slice rows + cols</span>
+df.<span class="fn">iat</span>[<span class="num">0</span>, <span class="num">1</span>]          <span class="cm"># fastest scalar</span></pre>
+        <div class="note">.iloc slice end is EXCLUSIVE (like Python lists). df.iloc[0:2] → 2 rows.</div>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">loc vs iloc — key difference with non-default index</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px">
+          <div>
+            <div style="font-size:9px;color:var(--hint);font-family:var(--mono);margin-bottom:4px">DATAFRAME</div>
+            <div class="df-vis">
+              <div class="df-head" style="grid-template-columns:40px 50px"><div class="df-cell df-idx"> </div><div class="df-cell">A</div></div>
+              <div class="df-row" style="grid-template-columns:40px 50px"><div class="df-cell df-idx">5</div><div class="df-cell">10</div></div>
+              <div class="df-row" style="grid-template-columns:40px 50px"><div class="df-cell df-idx">10</div><div class="df-cell">20</div></div>
+              <div class="df-row" style="grid-template-columns:40px 50px"><div class="df-cell df-idx">15</div><div class="df-cell">30</div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--coral);font-family:var(--mono);margin-bottom:4px">df.loc[5] → label 5</div>
+            <div class="live-demo"><div style="font-family:var(--mono);font-size:12px;color:var(--coral)">A = 10</div><div style="font-size:10px;color:var(--muted);margin-top:4px">Uses the INDEX LABEL 5</div></div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--blue);font-family:var(--mono);margin-bottom:4px">df.iloc[0] → position 0</div>
+            <div class="live-demo"><div style="font-family:var(--mono);font-size:12px;color:var(--blue)">A = 10</div><div style="font-size:10px;color:var(--muted);margin-top:4px">Uses POSITION 0 (1st row)</div></div>
+          </div>
+        </div>
+        <div class="warn-box" style="margin-top:8px"><p>Avoid chained indexing: df['col'][0]. Use df.loc[0,'col'] or df.iloc[0,0] — chaining causes SettingWithCopyWarning and may not modify the original.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 5 — FILTER ══════════════════ -->
+<div class="section" id="s5">
+  <div class="sec-head" style="background:var(--red-bg);border-color:var(--red-dim)">
+    <div class="sec-num" style="background:var(--red);color:#0a0a0a">5</div>
+    <div class="sec-title" style="color:var(--red)">Filtering Data</div>
+    <span class="sec-tag" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)">boolean indexing</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--red-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">single condition</div>
+        <pre>df[df[<span class="str">'age'</span>] > <span class="num">25</span>]
+df[df[<span class="str">'name'</span>] == <span class="str">'Alice'</span>]
+df[df[<span class="str">'score'</span>] != <span class="num">90</span>]
+df[df[<span class="str">'score'</span>].<span class="fn">isnull</span>()]   <span class="cm"># NaN rows</span>
+df[df[<span class="str">'score'</span>].<span class="fn">notnull</span>()]  <span class="cm"># non-NaN rows</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">.query() — string syntax (faster on large DFs)</div>
+        <pre>df.<span class="fn">query</span>(<span class="str">'age > 25'</span>)
+df.<span class="fn">query</span>(<span class="str">'age > 25 and score >= 90'</span>)
+df.<span class="fn">query</span>(<span class="str">'name == "Alice"'</span>)
+df.<span class="fn">query</span>(<span class="str">'age > 25 | score >= 90'</span>)
+
+<span class="cm"># Use Python variable with @</span>
+min_age = <span class="num">25</span>
+df.<span class="fn">query</span>(<span class="str">'age > @min_age'</span>)</pre>
+      </div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">multiple conditions</div>
+        <pre><span class="cm"># AND — both must be true</span>
+df[(df[<span class="str">'age'</span>] > <span class="num">25</span>) <span class="op">&amp;</span> (df[<span class="str">'score'</span>] >= <span class="num">90</span>)]
+
+<span class="cm"># OR — either must be true</span>
+df[(df[<span class="str">'age'</span>] > <span class="num">25</span>) <span class="op">|</span> (df[<span class="str">'score'</span>] >= <span class="num">90</span>)]
+
+<span class="cm"># NOT — negate</span>
+df[<span class="op">~</span>(df[<span class="str">'age'</span>] > <span class="num">25</span>)]</pre>
+        <div class="warn-box"><p>Always wrap each condition in parentheses when using & or |. Without them Python's operator precedence causes errors.</p></div>
+      </div>
+      <div class="cell">
+        <div class="clabel">special filters — isin, between, str</div>
+        <pre><span class="cm"># isin — value in list</span>
+df[df[<span class="str">'name'</span>].<span class="fn">isin</span>([<span class="str">'Alice'</span>,<span class="str">'Charlie'</span>])]
+df[<span class="op">~</span>df[<span class="str">'name'</span>].<span class="fn">isin</span>([<span class="str">'Bob'</span>])]  <span class="cm"># NOT in</span>
+
+<span class="cm"># between — inclusive range</span>
+df[df[<span class="str">'age'</span>].<span class="fn">between</span>(<span class="num">20</span>, <span class="num">30</span>)]
+
+<span class="cm"># String filters</span>
+df[df[<span class="str">'name'</span>].str.<span class="fn">startswith</span>(<span class="str">'A'</span>)]
+df[df[<span class="str">'name'</span>].str.<span class="fn">contains</span>(<span class="str">'lic'</span>)]
+df[df[<span class="str">'name'</span>].str.<span class="fn">contains</span>(<span class="str">'al'</span>,case=<span class="kw">False</span>)]</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 6 — ADD/REMOVE ══════════════════ -->
+<div class="section" id="s6">
+  <div class="sec-head" style="background:var(--green-bg);border-color:var(--green-dim)">
+    <div class="sec-num" style="background:var(--green);color:#0a0a0a">6</div>
+    <div class="sec-title" style="color:var(--green)">Adding &amp; Removing Columns / Rows</div>
+    <span class="sec-tag" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)">modify</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--green-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">adding columns</div>
+        <pre><span class="cm"># Direct assignment</span>
+df[<span class="str">'grade'</span>] = <span class="str">'A'</span>                    <span class="cm"># constant</span>
+df[<span class="str">'age_plus_10'</span>] = df[<span class="str">'age'</span>] + <span class="num">10</span>
+
+<span class="cm"># insert() — at specific position</span>
+df.<span class="fn">insert</span>(<span class="num">1</span>, <span class="str">'grade'</span>, <span class="str">'A'</span>)
+
+<span class="cm"># assign() — method chaining</span>
+df = df.<span class="fn">assign</span>(
+  grade=<span class="str">'A'</span>,
+  age_plus_10=df[<span class="str">'age'</span>] + <span class="num">10</span>
+)
+
+<span class="cm"># Conditional column via apply</span>
+df[<span class="str">'result'</span>] = df[<span class="str">'score'</span>].<span class="fn">apply</span>(
+  <span class="kw">lambda</span> x: <span class="str">'Pass'</span> <span class="kw">if</span> x >= <span class="num">60</span> <span class="kw">else</span> <span class="str">'Fail'</span>
+)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">removing columns</div>
+        <pre><span class="cm"># drop() — preferred</span>
+df.<span class="fn">drop</span>(columns=[<span class="str">'grade'</span>])
+df.<span class="fn">drop</span>(columns=[<span class="str">'grade'</span>,<span class="str">'age_plus_10'</span>])
+df.<span class="fn">drop</span>(<span class="str">'grade'</span>, axis=<span class="num">1</span>)          <span class="cm"># axis=1</span>
+df.<span class="fn">drop</span>(columns=[<span class="str">'grade'</span>], inplace=<span class="kw">True</span>)
+
+<span class="cm"># del — modifies in place</span>
+<span class="kw">del</span> df[<span class="str">'grade'</span>]
+
+<span class="cm"># pop() — removes and returns</span>
+removed = df.<span class="fn">pop</span>(<span class="str">'grade'</span>)</pre>
+        <div class="clabel" style="margin-top:10px">adding rows</div>
+        <pre><span class="cm"># pd.concat — recommended</span>
+new = pd.<span class="fn">DataFrame</span>([{<span class="str">'name'</span>:<span class="str">'Dave'</span>,<span class="str">'age'</span>:<span class="num">28</span>}])
+df = pd.<span class="fn">concat</span>([df, new], ignore_index=<span class="kw">True</span>)</pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">removing rows</div>
+        <pre>df.<span class="fn">drop</span>(<span class="num">0</span>)                           <span class="cm"># drop row label 0</span>
+df.<span class="fn">drop</span>([<span class="num">0</span>,<span class="num">1</span>,<span class="num">2</span>])                    <span class="cm"># drop multiple rows</span>
+df.<span class="fn">drop_duplicates</span>()                  <span class="cm"># remove duplicate rows</span>
+df.<span class="fn">drop_duplicates</span>(subset=[<span class="str">'name'</span>])  <span class="cm"># based on column</span>
+df.<span class="fn">drop_duplicates</span>(keep=<span class="str">'last'</span>)      <span class="cm"># keep last occurrence</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 7 — SORT ══════════════════ -->
+<div class="section" id="s7">
+  <div class="sec-head" style="background:var(--blue-bg);border-color:var(--blue-dim)">
+    <div class="sec-num" style="background:var(--blue);color:#0a0a0a">7</div>
+    <div class="sec-title" style="color:var(--blue)">Sorting Data</div>
+    <span class="sec-tag" style="background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-dim)">order</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--blue-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">sort by values</div>
+        <pre>df.<span class="fn">sort_values</span>(<span class="str">'age'</span>)                       <span class="cm"># asc</span>
+df.<span class="fn">sort_values</span>(<span class="str">'age'</span>, ascending=<span class="kw">False</span>)
+
+<span class="cm"># Multi-column sort</span>
+df.<span class="fn">sort_values</span>([<span class="str">'age'</span>,<span class="str">'score'</span>])
+df.<span class="fn">sort_values</span>([<span class="str">'age'</span>,<span class="str">'score'</span>],
+               ascending=[<span class="kw">True</span>,<span class="kw">False</span>])
+
+<span class="cm"># Sort and reset index</span>
+df.<span class="fn">sort_values</span>(<span class="str">'age'</span>).<span class="fn">reset_index</span>(drop=<span class="kw">True</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">sort by index &amp; top N</div>
+        <pre>df.<span class="fn">sort_index</span>()
+df.<span class="fn">sort_index</span>(ascending=<span class="kw">False</span>)
+
+<span class="cm"># Top / bottom N rows (faster than sort + head)</span>
+df.<span class="fn">nlargest</span>(<span class="num">3</span>, <span class="str">'score'</span>)         <span class="cm"># top 3 scores</span>
+df.<span class="fn">nsmallest</span>(<span class="num">3</span>, <span class="str">'age'</span>)          <span class="cm"># youngest 3</span>
+df.<span class="fn">nlargest</span>(<span class="num">3</span>, [<span class="str">'score'</span>,<span class="str">'age'</span>]) <span class="cm"># tie-break</span></pre>
+        <div class="note">nlargest / nsmallest are faster than sort_values().head(n) for large DataFrames.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 8 — RENAME ══════════════════ -->
+<div class="section" id="s8">
+  <div class="sec-head" style="background:var(--purple-bg);border-color:var(--purple-dim)">
+    <div class="sec-num" style="background:var(--purple);color:#0a0a0a">8</div>
+    <div class="sec-title" style="color:var(--purple)">Renaming &amp; Reindexing</div>
+    <span class="sec-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim)">labels</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--purple-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">rename columns</div>
+        <pre><span class="cm"># dict mapping</span>
+df.<span class="fn">rename</span>(columns={<span class="str">'name'</span>:<span class="str">'full_name'</span>,<span class="str">'age'</span>:<span class="str">'years'</span>})
+
+<span class="cm"># function on all columns</span>
+df.<span class="fn">rename</span>(columns=str.upper)
+df.<span class="fn">rename</span>(columns=str.lower)
+df.<span class="fn">rename</span>(columns=<span class="kw">lambda</span> x: x.<span class="fn">strip</span>())
+
+<span class="cm"># Reassign all at once</span>
+df.columns = [<span class="str">'full_name'</span>,<span class="str">'years'</span>,<span class="str">'score'</span>]
+
+<span class="cm"># Add prefix/suffix</span>
+df.<span class="fn">add_prefix</span>(<span class="str">'col_'</span>)      <span class="cm"># col_name, col_age</span>
+df.<span class="fn">add_suffix</span>(<span class="str">'_2024'</span>)     <span class="cm"># name_2024, age_2024</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">set &amp; reset index</div>
+        <pre><span class="cm"># Set a column as the row index</span>
+df.<span class="fn">set_index</span>(<span class="str">'name'</span>)
+df.<span class="fn">set_index</span>(<span class="str">'name'</span>, inplace=<span class="kw">True</span>)
+
+<span class="cm"># Reset back to 0, 1, 2...</span>
+df.<span class="fn">reset_index</span>()           <span class="cm"># old index → column</span>
+df.<span class="fn">reset_index</span>(drop=<span class="kw">True</span>) <span class="cm"># discard old index</span>
+
+<span class="cm"># Rename index</span>
+df.index.name = <span class="str">'row_id'</span>
+df.<span class="fn">rename_axis</span>(<span class="str">'row_id'</span>)
+df.<span class="fn">rename_axis</span>(None)       <span class="cm"># remove name</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 9 — MISSING DATA ══════════════════ -->
+<div class="section" id="s9">
+  <div class="sec-head" style="background:var(--amber-bg);border-color:var(--amber-dim)">
+    <div class="sec-num" style="background:var(--amber);color:#0a0a0a">9</div>
+    <div class="sec-title" style="color:var(--amber)">Handling Missing Data</div>
+    <span class="sec-tag" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-dim)">data quality</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--amber-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">detect</div>
+        <pre>df.<span class="fn">isnull</span>()              <span class="cm"># bool DataFrame</span>
+df.<span class="fn">notnull</span>()
+df.<span class="fn">isnull</span>().<span class="fn">sum</span>()        <span class="cm"># NaN count per col</span>
+df.<span class="fn">isnull</span>().<span class="fn">sum</span>().<span class="fn">sum</span>() <span class="cm"># total NaN count</span>
+df.<span class="fn">isnull</span>().<span class="fn">any</span>()        <span class="cm"># any NaN per col?</span>
+df.<span class="fn">isnull</span>().<span class="fn">all</span>()        <span class="cm"># all NaN per col?</span>
+df.<span class="fn">isnull</span>().<span class="fn">mean</span>()       <span class="cm"># fraction NaN per col</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">drop</div>
+        <pre>df.<span class="fn">dropna</span>()               <span class="cm"># any NaN → drop row</span>
+df.<span class="fn">dropna</span>(how=<span class="str">'all'</span>)      <span class="cm"># all NaN → drop row</span>
+df.<span class="fn">dropna</span>(subset=[<span class="str">'age'</span>]) <span class="cm"># NaN in 'age' → drop</span>
+df.<span class="fn">dropna</span>(axis=<span class="num">1</span>)          <span class="cm"># drop NaN columns</span>
+df.<span class="fn">dropna</span>(thresh=<span class="num">2</span>)        <span class="cm"># keep if ≥2 non-NaN</span></pre>
+      </div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">fill</div>
+        <pre>df.<span class="fn">fillna</span>(<span class="num">0</span>)                     <span class="cm"># fill all NaN with 0</span>
+df[<span class="str">'age'</span>].<span class="fn">fillna</span>(<span class="num">0</span>)
+df.<span class="fn">fillna</span>({<span class="str">'age'</span>:<span class="num">0</span>,<span class="str">'score'</span>:<span class="num">50</span>}) <span class="cm"># per column</span>
+
+<span class="cm"># Fill with statistics</span>
+df[<span class="str">'age'</span>].<span class="fn">fillna</span>(df[<span class="str">'age'</span>].<span class="fn">mean</span>())
+df[<span class="str">'age'</span>].<span class="fn">fillna</span>(df[<span class="str">'age'</span>].<span class="fn">median</span>())
+df[<span class="str">'name'</span>].<span class="fn">fillna</span>(df[<span class="str">'name'</span>].<span class="fn">mode</span>()[<span class="num">0</span>])
+
+<span class="cm"># Forward / backward fill</span>
+df.<span class="fn">ffill</span>()   df.<span class="fn">bfill</span>()
+
+<span class="cm"># Interpolate</span>
+df[<span class="str">'score'</span>].<span class="fn">interpolate</span>()        <span class="cm"># linear</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">strategy guide</div>
+        <div style="display:grid;gap:5px;margin-top:5px">
+          <div style="background:var(--red-bg);border:1px solid var(--red-dim);border-radius:6px;padding:8px 10px">
+            <div style="font-size:10px;font-weight:600;color:var(--red);margin-bottom:3px;font-family:var(--mono)">dropna</div>
+            <div style="font-size:11px;color:var(--muted)">When missing = meaningless. Survey skips, optional fields. Removes rows entirely.</div>
+          </div>
+          <div style="background:var(--amber-bg);border:1px solid var(--amber-dim);border-radius:6px;padding:8px 10px">
+            <div style="font-size:10px;font-weight:600;color:var(--amber);margin-bottom:3px;font-family:var(--mono)">fillna(mean/median)</div>
+            <div style="font-size:11px;color:var(--muted)">ML preprocessing — preserves row count. Use median for skewed data.</div>
+          </div>
+          <div style="background:var(--teal-bg);border:1px solid var(--teal-dim);border-radius:6px;padding:8px 10px">
+            <div style="font-size:10px;font-weight:600;color:var(--teal);margin-bottom:3px;font-family:var(--mono)">ffill / bfill</div>
+            <div style="font-size:11px;color:var(--muted)">Time series — carry last known value forward. Stock prices, sensor data.</div>
+          </div>
+          <div style="background:var(--blue-bg);border:1px solid var(--blue-dim);border-radius:6px;padding:8px 10px">
+            <div style="font-size:10px;font-weight:600;color:var(--blue);margin-bottom:3px;font-family:var(--mono)">interpolate</div>
+            <div style="font-size:11px;color:var(--muted)">Smooth numeric series — temperature, financial curves between points.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 10 — DATA TYPES ══════════════════ -->
+<div class="section" id="s10">
+  <div class="sec-head" style="background:var(--teal-bg);border-color:var(--teal-dim)">
+    <div class="sec-num" style="background:var(--teal);color:#0a0a0a">10</div>
+    <div class="sec-title" style="color:var(--teal)">Data Types &amp; Type Casting</div>
+    <span class="sec-tag" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-dim)">dtypes</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--teal-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">check &amp; cast</div>
+        <pre>df.<span class="fn">dtypes</span>                     <span class="cm"># all column types</span>
+
+<span class="cm"># Cast single column</span>
+df[<span class="str">'age'</span>] = df[<span class="str">'age'</span>].<span class="fn">astype</span>(int)
+df[<span class="str">'score'</span>] = df[<span class="str">'score'</span>].<span class="fn">astype</span>(float)
+df[<span class="str">'name'</span>] = df[<span class="str">'name'</span>].<span class="fn">astype</span>(str)
+
+<span class="cm"># Cast multiple at once</span>
+df = df.<span class="fn">astype</span>({<span class="str">'age'</span>: int, <span class="str">'score'</span>: float})
+
+<span class="cm"># Memory-efficient types</span>
+df[<span class="str">'age'</span>]   = df[<span class="str">'age'</span>].<span class="fn">astype</span>(<span class="str">'int8'</span>)
+df[<span class="str">'score'</span>] = df[<span class="str">'score'</span>].<span class="fn">astype</span>(<span class="str">'float32'</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">safe conversions</div>
+        <pre><span class="cm"># to_numeric — handles errors</span>
+df[<span class="str">'age'</span>] = pd.<span class="fn">to_numeric</span>(df[<span class="str">'age'</span>])
+df[<span class="str">'age'</span>] = pd.<span class="fn">to_numeric</span>(df[<span class="str">'age'</span>],
+             errors=<span class="str">'coerce'</span>)  <span class="cm"># invalid→NaN</span>
+
+<span class="cm"># to_datetime</span>
+df[<span class="str">'date'</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">'date'</span>])
+df[<span class="str">'date'</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">'date'</span>],
+             format=<span class="str">'%Y-%m-%d'</span>)
+
+<span class="cm"># category — low cardinality strings</span>
+df[<span class="str">'gender'</span>] = df[<span class="str">'gender'</span>].<span class="fn">astype</span>(<span class="str">'category'</span>)</pre>
+        <div class="note">category dtype saves up to 90% memory for columns with few unique string values (gender, country, status).</div>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">dtype quick reference</div>
+        <table class="mini-table">
+          <tr><th>dtype</th><th>python type</th><th>memory</th><th>use for</th></tr>
+          <tr><td>int64</td><td class="muted">int</td><td class="muted">8 bytes</td><td class="muted">whole numbers (default)</td></tr>
+          <tr><td>int8/16/32</td><td class="muted">int</td><td class="muted">1/2/4 bytes</td><td class="muted">small integers — save memory</td></tr>
+          <tr><td>float64</td><td class="muted">float</td><td class="muted">8 bytes</td><td class="muted">decimals (default)</td></tr>
+          <tr><td>float32</td><td class="muted">float</td><td class="muted">4 bytes</td><td class="muted">ML model inputs</td></tr>
+          <tr><td>object</td><td class="muted">str/mixed</td><td class="muted">variable</td><td class="muted">strings (inefficient)</td></tr>
+          <tr><td>category</td><td class="muted">Categorical</td><td class="muted">small</td><td class="muted">repeated strings (gender, country)</td></tr>
+          <tr><td>bool</td><td class="muted">bool</td><td class="muted">1 byte</td><td class="muted">True/False flags</td></tr>
+          <tr><td>datetime64</td><td class="muted">datetime</td><td class="muted">8 bytes</td><td class="muted">date/time values</td></tr>
+          <tr><td>Int64 (cap I)</td><td class="muted">int+NaN</td><td class="muted">8 bytes</td><td class="muted">nullable integer</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 11 — STRINGS ══════════════════ -->
+<div class="section" id="s11">
+  <div class="sec-head" style="background:var(--pink-bg);border-color:var(--pink-dim)">
+    <div class="sec-num" style="background:var(--pink);color:#0a0a0a">11</div>
+    <div class="sec-title" style="color:var(--pink)">String Operations (.str)</div>
+    <span class="sec-tag" style="background:var(--pink-bg);color:var(--pink);border:1px solid var(--pink-dim)">text data</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--pink-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">case, clean &amp; search</div>
+        <pre>s = df[<span class="str">'name'</span>]
+
+s.str.<span class="fn">upper</span>()      s.str.<span class="fn">lower</span>()
+s.str.<span class="fn">title</span>()      s.str.<span class="fn">capitalize</span>()
+s.str.<span class="fn">strip</span>()      <span class="cm"># remove whitespace</span>
+s.str.<span class="fn">len</span>()        <span class="cm"># length per element</span>
+s.str.<span class="fn">contains</span>(<span class="str">'ali'</span>, case=<span class="kw">False</span>)
+s.str.<span class="fn">startswith</span>(<span class="str">'A'</span>)
+s.str.<span class="fn">endswith</span>(<span class="str">'e'</span>)
+s.str.<span class="fn">find</span>(<span class="str">'li'</span>)    <span class="cm"># position of first match</span></pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">split, replace &amp; extract</div>
+        <pre>s.str.<span class="fn">split</span>(<span class="str">','</span>)                <span class="cm"># → list</span>
+s.str.<span class="fn">split</span>(<span class="str">','</span>, expand=<span class="kw">True</span>)  <span class="cm"># → DataFrame</span>
+s.str.<span class="fn">split</span>(<span class="str">','</span>).str[<span class="num">0</span>]         <span class="cm"># first part</span>
+
+s.str.<span class="fn">replace</span>(<span class="str">'alice'</span>,<span class="str">'Alice'</span>)
+s.str.<span class="fn">replace</span>(<span class="str">r'\d+'</span>,<span class="str">''</span>, regex=<span class="kw">True</span>)
+
+s.str.<span class="fn">extract</span>(<span class="str">r'(\d+)'</span>)     <span class="cm"># capture group</span>
+s.str.<span class="fn">extractall</span>(<span class="str">r'(\d+)'</span>)
+
+s.str.<span class="fn">isdigit</span>()    s.str.<span class="fn">isalpha</span>()
+s.str.<span class="fn">zfill</span>(<span class="num">5</span>)    <span class="cm"># zero-pad to width 5</span></pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="alt"><b>Real-world uses:</b> cleaning scraped text · email/domain extraction · parsing structured strings in a column · standardizing casing · feature extraction with regex · phone number formatting</div>
+        <div class="alt" style="margin-top:5px"><b>Alternative:</b> df['col'].apply(lambda x: x.upper()) — works but 5–10× slower than .str. Always prefer .str for vectorized string operations.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 12 — DATETIME ══════════════════ -->
+<div class="section" id="s12">
+  <div class="sec-head" style="background:var(--amber-bg);border-color:var(--amber-dim)">
+    <div class="sec-num" style="background:var(--amber);color:#0a0a0a">12</div>
+    <div class="sec-title" style="color:var(--amber)">DateTime Operations (.dt)</div>
+    <span class="sec-tag" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-dim)">time series</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--amber-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">setup &amp; components</div>
+        <pre>df[<span class="str">'date'</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">'date'</span>])
+
+df[<span class="str">'date'</span>].dt.<span class="fn">year</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">month</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">day</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">hour</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">quarter</span>      <span class="cm"># 1–4</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">dayofweek</span>    <span class="cm"># 0=Mon…6=Sun</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">day_name</span>()   <span class="cm"># 'Monday'…</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">month_name</span>() <span class="cm"># 'January'…</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">strftime</span>(<span class="str">'%d-%b-%Y'</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">filters, math &amp; resample</div>
+        <pre><span class="cm"># Boolean flags</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">is_month_end</span>
+df[<span class="str">'date'</span>].dt.<span class="fn">is_leap_year</span>
+
+<span class="cm"># Date arithmetic</span>
+df[<span class="str">'date'</span>] + pd.<span class="fn">Timedelta</span>(days=<span class="num">7</span>)
+df[<span class="str">'date'</span>] + pd.<span class="fn">DateOffset</span>(months=<span class="num">1</span>)
+df[<span class="str">'end'</span>] - df[<span class="str">'start'</span>]  <span class="cm"># → Timedelta</span>
+
+<span class="cm"># Filter by date</span>
+df[df[<span class="str">'date'</span>] > <span class="str">'2024-06-01'</span>]
+df[df[<span class="str">'date'</span>].dt.year == <span class="num">2024</span>]
+
+<span class="cm"># Resample (time-series groupby)</span>
+df.<span class="fn">set_index</span>(<span class="str">'date'</span>).<span class="fn">resample</span>(<span class="str">'M'</span>).<span class="fn">sum</span>()
+df.<span class="fn">set_index</span>(<span class="str">'date'</span>).<span class="fn">resample</span>(<span class="str">'W'</span>).<span class="fn">mean</span>()</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 13 — GROUPBY ══════════════════ -->
+<div class="section" id="s13">
+  <div class="sec-head" style="background:var(--pink-bg);border-color:var(--pink-dim)">
+    <div class="sec-num" style="background:var(--pink);color:#0a0a0a">13</div>
+    <div class="sec-title" style="color:var(--pink)">GroupBy &amp; Aggregation</div>
+    <span class="sec-tag" style="background:var(--pink-bg);color:var(--pink);border:1px solid var(--pink-dim)">split-apply-combine</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--pink-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">basic groupby</div>
+        <pre>g = df.<span class="fn">groupby</span>(<span class="str">'department'</span>)
+
+g[<span class="str">'salary'</span>].<span class="fn">mean</span>()
+g[<span class="str">'salary'</span>].<span class="fn">sum</span>()
+g[<span class="str">'salary'</span>].<span class="fn">count</span>()
+g[<span class="str">'salary'</span>].<span class="fn">max</span>()
+g[<span class="str">'salary'</span>].<span class="fn">min</span>()
+g[<span class="str">'salary'</span>].<span class="fn">std</span>()
+g[<span class="str">'salary'</span>].<span class="fn">median</span>()
+g[<span class="str">'salary'</span>].<span class="fn">nunique</span>()
+
+<span class="cm"># All numeric columns</span>
+g.<span class="fn">mean</span>()
+g.<span class="fn">describe</span>()</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">multiple aggregations — agg()</div>
+        <pre><span class="cm"># List of agg functions</span>
+g[<span class="str">'salary'</span>].<span class="fn">agg</span>([<span class="str">'mean'</span>,<span class="str">'min'</span>,<span class="str">'max'</span>])
+
+<span class="cm"># Dict — different agg per column</span>
+g.<span class="fn">agg</span>({
+  <span class="str">'salary'</span>: [<span class="str">'mean'</span>,<span class="str">'max'</span>],
+  <span class="str">'age'</span>:    <span class="str">'median'</span>,
+  <span class="str">'name'</span>:   <span class="str">'count'</span>
+})
+
+<span class="cm"># Named aggregations (clean column names)</span>
+g.<span class="fn">agg</span>(
+  avg_salary=(   <span class="str">'salary'</span>,<span class="str">'mean'</span>),
+  max_salary=(   <span class="str">'salary'</span>,<span class="str">'max'</span>),
+  headcount=(    <span class="str">'name'</span>,  <span class="str">'count'</span>)
+)</pre>
+      </div>
+    </div>
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">transform — keeps original index</div>
+        <pre><span class="cm"># Returns same shape as original df</span>
+<span class="cm"># Perfect for adding group stats to rows</span>
+df[<span class="str">'dept_avg'</span>] = df.<span class="fn">groupby</span>(<span class="str">'dept'</span>)[<span class="str">'salary'</span>].\
+    <span class="fn">transform</span>(<span class="str">'mean'</span>)
+df[<span class="str">'rank_in_dept'</span>] = df.<span class="fn">groupby</span>(<span class="str">'dept'</span>)[<span class="str">'salary'</span>].\
+    <span class="fn">transform</span>(<span class="str">'rank'</span>)</pre>
+        <div class="note">transform() is one of the most powerful GroupBy tools — it lets you add group-level aggregations as a new column while keeping all original rows intact.</div>
+      </div>
+      <div class="cell">
+        <div class="clabel">filter &amp; apply</div>
+        <pre><span class="cm"># filter — keep/remove entire groups</span>
+df.<span class="fn">groupby</span>(<span class="str">'dept'</span>).<span class="fn">filter</span>(
+  <span class="kw">lambda</span> x: x[<span class="str">'salary'</span>].<span class="fn">mean</span>() > <span class="num">50000</span>
+)
+
+<span class="cm"># apply — custom function on each group</span>
+<span class="kw">def</span> <span class="fn">top_2</span>(group):
+  <span class="kw">return</span> group.<span class="fn">nlargest</span>(<span class="num">2</span>,<span class="str">'salary'</span>)
+
+df.<span class="fn">groupby</span>(<span class="str">'dept'</span>).<span class="fn">apply</span>(top_2)
+
+<span class="cm"># Multiple group keys</span>
+df.<span class="fn">groupby</span>([<span class="str">'dept'</span>,<span class="str">'gender'</span>])[<span class="str">'salary'</span>].<span class="fn">mean</span>()</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 14 — MERGE/JOIN ══════════════════ -->
+<div class="section" id="s14">
+  <div class="sec-head" style="background:var(--coral-bg);border-color:var(--coral-dim)">
+    <div class="sec-num" style="background:var(--coral);color:#0a0a0a">14</div>
+    <div class="sec-title" style="color:var(--coral)">Merging, Joining &amp; Concatenating</div>
+    <span class="sec-tag" style="background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral-dim)">combine</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--coral-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">pd.concat() — stack DataFrames</div>
+        <pre><span class="cm"># Vertical (same columns)</span>
+pd.<span class="fn">concat</span>([df1, df2])
+pd.<span class="fn">concat</span>([df1, df2], ignore_index=<span class="kw">True</span>)
+pd.<span class="fn">concat</span>([df1, df2], keys=[<span class="str">'2023'</span>,<span class="str">'2024'</span>])
+
+<span class="cm"># Horizontal (side by side)</span>
+pd.<span class="fn">concat</span>([df1, df2], axis=<span class="num">1</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">pd.merge() — SQL-style joins</div>
+        <pre>pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>)              <span class="cm"># inner</span>
+pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>, how=<span class="str">'left'</span>)
+pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>, how=<span class="str">'right'</span>)
+pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>, how=<span class="str">'outer'</span>)
+
+<span class="cm"># Different key column names</span>
+pd.<span class="fn">merge</span>(df1, df2, left_on=<span class="str">'emp_id'</span>, right_on=<span class="str">'id'</span>)
+
+<span class="cm"># Suffixes for overlapping columns</span>
+pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>, suffixes=(<span class="str">'_l'</span>,<span class="str">'_r'</span>))
+
+<span class="cm"># Show merge source</span>
+pd.<span class="fn">merge</span>(df1, df2, on=<span class="str">'id'</span>, how=<span class="str">'outer'</span>, indicator=<span class="kw">True</span>)</pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">join types — interactive demo</div>
+        <div class="join-tabs">
+          <button class="join-tab active" onclick="showJoin('inner',this)">INNER</button>
+          <button class="join-tab" onclick="showJoin('left',this)">LEFT</button>
+          <button class="join-tab" onclick="showJoin('right',this)">RIGHT</button>
+          <button class="join-tab" onclick="showJoin('outer',this)">OUTER</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:start;margin-top:8px">
+          <div class="join-box">
+            <div class="join-head">df1 (employees)</div>
+            <div class="join-row" id="j1r1">id=1 | Alice</div>
+            <div class="join-row" id="j1r2">id=2 | Bob</div>
+            <div class="join-row" id="j1r3">id=3 | Charlie</div>
+          </div>
+          <div style="text-align:center;font-family:var(--mono);color:var(--coral);font-size:18px;padding-top:30px">⟶</div>
+          <div class="join-box">
+            <div class="join-head">df2 (departments)</div>
+            <div class="join-row" id="j2r1">id=1 | HR</div>
+            <div class="join-row" id="j2r2">id=2 | IT</div>
+            <div class="join-row" id="j2r4">id=4 | Finance</div>
+          </div>
+        </div>
+        <div id="join-result" class="live-demo" style="margin-top:8px">
+          <div class="live-title">INNER JOIN result — only matching ids</div>
+          <div style="font-family:var(--mono);font-size:11px">
+            <div style="color:var(--hint);margin-bottom:4px">id | name | department</div>
+            <div style="color:var(--teal)">1  | Alice | HR</div>
+            <div style="color:var(--teal)">2  | Bob   | IT</div>
+            <div style="color:var(--muted)">(id=3 Charlie and id=4 Finance dropped — no match)</div>
+          </div>
+        </div>
+        <div class="alt" style="margin-top:6px">
+          <b>When to use:</b> concat → stack same-structure dfs · merge → SQL-style column join · join → quick index-based join
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 15 — PIVOT ══════════════════ -->
+<div class="section" id="s15">
+  <div class="sec-head" style="background:var(--cyan-bg);border-color:var(--cyan-dim)">
+    <div class="sec-num" style="background:var(--cyan);color:#0a0a0a">15</div>
+    <div class="sec-title" style="color:var(--cyan)">Pivot Tables &amp; Reshaping</div>
+    <span class="sec-tag" style="background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-dim)">reshape</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--cyan-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">pivot_table — with aggregation</div>
+        <pre>pd.<span class="fn">pivot_table</span>(df,
+  values=<span class="str">'salary'</span>,
+  index=<span class="str">'department'</span>,
+  columns=<span class="str">'gender'</span>,
+  aggfunc=<span class="str">'mean'</span>,
+  fill_value=<span class="num">0</span>
+)
+
+<span class="cm"># Multiple aggfuncs</span>
+pd.<span class="fn">pivot_table</span>(df,
+  values=<span class="str">'salary'</span>,
+  index=<span class="str">'department'</span>,
+  columns=<span class="str">'gender'</span>,
+  aggfunc=[<span class="str">'mean'</span>,<span class="str">'count'</span>]
+)
+
+<span class="cm"># With totals row/column</span>
+pd.<span class="fn">pivot_table</span>(df,
+  values=<span class="str">'salary'</span>,
+  index=<span class="str">'department'</span>,
+  columns=<span class="str">'gender'</span>,
+  aggfunc=<span class="str">'mean'</span>,
+  margins=<span class="kw">True</span>,
+  margins_name=<span class="str">'Total'</span>
+)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">pivot, crosstab, melt</div>
+        <pre><span class="cm"># pivot — simple reshape (no agg)</span>
+df.<span class="fn">pivot</span>(index=<span class="str">'date'</span>,
+         columns=<span class="str">'category'</span>,
+         values=<span class="str">'value'</span>)
+
+<span class="cm"># crosstab — frequency table</span>
+pd.<span class="fn">crosstab</span>(df[<span class="str">'dept'</span>], df[<span class="str">'gender'</span>])
+pd.<span class="fn">crosstab</span>(df[<span class="str">'dept'</span>], df[<span class="str">'gender'</span>],
+           normalize=<span class="kw">True</span>)   <span class="cm"># proportions</span>
+
+<span class="cm"># melt — wide to long format</span>
+df.<span class="fn">melt</span>(
+  id_vars=[<span class="str">'name'</span>,<span class="str">'dept'</span>],
+  value_vars=[<span class="str">'q1'</span>,<span class="str">'q2'</span>,<span class="str">'q3'</span>],
+  var_name=<span class="str">'quarter'</span>,
+  value_name=<span class="str">'sales'</span>
+)
+
+<span class="cm"># stack / unstack</span>
+df.<span class="fn">stack</span>()    <span class="cm"># columns → rows</span>
+df.<span class="fn">unstack</span>()  <span class="cm"># rows → columns</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 16 — APPLY/MAP ══════════════════ -->
+<div class="section" id="s16">
+  <div class="sec-head" style="background:var(--orange-bg);border-color:var(--orange-dim)">
+    <div class="sec-num" style="background:var(--orange);color:#0a0a0a">16</div>
+    <div class="sec-title" style="color:var(--orange)">Apply, Map &amp; Lambda Functions</div>
+    <span class="sec-tag" style="background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-dim)">transform</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--orange-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">apply — column or row level</div>
+        <pre><span class="cm"># On a Series (element-wise)</span>
+df[<span class="str">'score'</span>].<span class="fn">apply</span>(<span class="kw">lambda</span> x: x * <span class="num">2</span>)
+df[<span class="str">'score'</span>].<span class="fn">apply</span>(
+  <span class="kw">lambda</span> x: <span class="str">'Pass'</span> <span class="kw">if</span> x >= <span class="num">60</span> <span class="kw">else</span> <span class="str">'Fail'</span>
+)
+
+<span class="cm"># On entire row (axis=1)</span>
+df.<span class="fn">apply</span>(
+  <span class="kw">lambda</span> row: row[<span class="str">'score'</span>] * <span class="num">2</span>
+               <span class="kw">if</span> row[<span class="str">'age'</span>] > <span class="num">25</span>
+               <span class="kw">else</span> row[<span class="str">'score'</span>],
+  axis=<span class="num">1</span>
+)
+
+<span class="cm"># On entire column (axis=0)</span>
+df.<span class="fn">apply</span>(<span class="kw">lambda</span> col: col.<span class="fn">max</span>() - col.<span class="fn">min</span>())</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">map &amp; replace</div>
+        <pre><span class="cm"># map — element-wise on Series</span>
+df[<span class="str">'gender'</span>] = df[<span class="str">'gender'</span>].<span class="fn">map</span>({
+  <span class="str">'M'</span>: <span class="str">'Male'</span>, <span class="str">'F'</span>: <span class="str">'Female'</span>
+})
+df[<span class="str">'name'</span>] = df[<span class="str">'name'</span>].<span class="fn">map</span>(str.upper)
+
+<span class="cm"># replace — swap values</span>
+df.<span class="fn">replace</span>(<span class="str">'M'</span>, <span class="str">'Male'</span>)
+df.<span class="fn">replace</span>({<span class="str">'M'</span>:<span class="str">'Male'</span>,<span class="str">'F'</span>:<span class="str">'Female'</span>})
+
+<span class="cm"># DataFrame.map — element-wise on whole df</span>
+df.<span class="fn">map</span>(<span class="kw">lambda</span> x: round(x,<span class="num">2</span>)
+        <span class="kw">if</span> isinstance(x, float)
+        <span class="kw">else</span> x)</pre>
+      </div>
+    </div>
+    <div class="row full">
+      <div class="cell">
+        <div class="clabel">performance — vectorized vs apply</div>
+        <table class="mini-table">
+          <tr><th>approach</th><th>speed</th><th>use for</th></tr>
+          <tr><td>df['col'] * 2</td><td class="muted" style="color:var(--green)">fastest</td><td class="muted">simple math on numeric column</td></tr>
+          <tr><td>np.where(cond, a, b)</td><td class="muted" style="color:var(--green)">very fast</td><td class="muted">conditional element-wise logic</td></tr>
+          <tr><td>df['col'].map(dict)</td><td class="muted" style="color:var(--teal)">fast</td><td class="muted">value substitution / encoding</td></tr>
+          <tr><td>df['col'].str.method()</td><td class="muted" style="color:var(--teal)">fast</td><td class="muted">string ops</td></tr>
+          <tr><td>df['col'].apply(fn)</td><td class="muted" style="color:var(--amber)">slow</td><td class="muted">complex per-element logic</td></tr>
+          <tr><td>df.apply(fn, axis=1)</td><td class="muted" style="color:var(--red)">very slow</td><td class="muted">only when unavoidable</td></tr>
+          <tr><td>iterrows()</td><td class="muted" style="color:var(--red)">slowest</td><td class="muted">avoid — use vectorized instead</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 17 — WINDOW ══════════════════ -->
+<div class="section" id="s17">
+  <div class="sec-head" style="background:var(--blue-bg);border-color:var(--blue-dim)">
+    <div class="sec-num" style="background:var(--blue);color:#0a0a0a">17</div>
+    <div class="sec-title" style="color:var(--blue)">Window Functions</div>
+    <span class="sec-tag" style="background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-dim)">rolling/expanding</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--blue-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">rolling — fixed window</div>
+        <pre>df[<span class="str">'sales'</span>].<span class="fn">rolling</span>(<span class="num">7</span>).<span class="fn">mean</span>()   <span class="cm"># 7-day MA</span>
+df[<span class="str">'sales'</span>].<span class="fn">rolling</span>(<span class="num">30</span>).<span class="fn">sum</span>()
+df[<span class="str">'sales'</span>].<span class="fn">rolling</span>(<span class="num">7</span>).<span class="fn">max</span>()
+df[<span class="str">'sales'</span>].<span class="fn">rolling</span>(<span class="num">7</span>).<span class="fn">std</span>()
+
+<span class="cm"># min_periods: compute with fewer values</span>
+df[<span class="str">'sales'</span>].<span class="fn">rolling</span>(<span class="num">7</span>,min_periods=<span class="num">1</span>).<span class="fn">mean</span>()</pre>
+        <div class="note">First (window-1) values = NaN unless min_periods is set. Window slides one row at a time.</div>
+      </div>
+      <div class="cell">
+        <div class="clabel">expanding &amp; ewm</div>
+        <pre><span class="cm"># Expanding — growing from start</span>
+df[<span class="str">'sales'</span>].<span class="fn">expanding</span>().<span class="fn">mean</span>()
+df[<span class="str">'sales'</span>].<span class="fn">expanding</span>().<span class="fn">sum</span>()  <span class="cm"># = cumsum()</span>
+df[<span class="str">'sales'</span>].<span class="fn">expanding</span>().<span class="fn">max</span>()
+
+<span class="cm"># Cumulative (shorthand)</span>
+df[<span class="str">'sales'</span>].<span class="fn">cumsum</span>()
+df[<span class="str">'sales'</span>].<span class="fn">cumprod</span>()
+df[<span class="str">'sales'</span>].<span class="fn">cummax</span>()
+
+<span class="cm"># EWMA — weights recent values more</span>
+df[<span class="str">'sales'</span>].<span class="fn">ewm</span>(span=<span class="num">7</span>).<span class="fn">mean</span>()
+df[<span class="str">'sales'</span>].<span class="fn">ewm</span>(alpha=<span class="num">0.3</span>).<span class="fn">mean</span>()</pre>
+        <div class="alt"><b>Real-world:</b> stock 7-day moving average · smoothing sensor noise · sales trend detection · volatility windows</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 18 — MULTIINDEX ══════════════════ -->
+<div class="section" id="s18">
+  <div class="sec-head" style="background:var(--purple-bg);border-color:var(--purple-dim)">
+    <div class="sec-num" style="background:var(--purple);color:#0a0a0a">18</div>
+    <div class="sec-title" style="color:var(--purple)">Multi-Level Index (MultiIndex)</div>
+    <span class="sec-tag" style="background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim)">advanced</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--purple-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">create</div>
+        <pre><span class="cm"># From groupby (most common)</span>
+df_m = df.<span class="fn">groupby</span>([<span class="str">'dept'</span>,<span class="str">'gender'</span>]).\
+  <span class="fn">agg</span>({<span class="str">'salary'</span>:<span class="str">'mean'</span>})
+
+<span class="cm"># From arrays</span>
+arrays = [[<span class="str">'Q1'</span>,<span class="str">'Q1'</span>,<span class="str">'Q2'</span>,<span class="str">'Q2'</span>],
+          [<span class="str">'N'</span>,<span class="str">'S'</span>,<span class="str">'N'</span>,<span class="str">'S'</span>]]
+idx = pd.<span class="fn">MultiIndex</span>.<span class="fn">from_arrays</span>(
+  arrays, names=[<span class="str">'quarter'</span>,<span class="str">'region'</span>])
+df_m = pd.<span class="fn">DataFrame</span>({'sales':[100,200,150,250]},
+                       index=idx)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">access &amp; flatten</div>
+        <pre><span class="cm"># loc with tuples</span>
+df_m.<span class="fn">loc</span>[<span class="str">'Q1'</span>]
+df_m.<span class="fn">loc</span>[(<span class="str">'Q1'</span>,<span class="str">'N'</span>)]
+
+<span class="cm"># xs — cross section</span>
+df_m.<span class="fn">xs</span>(<span class="str">'Q1'</span>, level=<span class="str">'quarter'</span>)
+df_m.<span class="fn">xs</span>(<span class="str">'N'</span>, level=<span class="str">'region'</span>)
+
+<span class="cm"># IndexSlice</span>
+idx = pd.IndexSlice
+df_m.<span class="fn">loc</span>[idx[<span class="str">'Q1'</span>,<span class="str">'N'</span>], :]
+
+<span class="cm"># Flatten to regular columns</span>
+df_m.<span class="fn">reset_index</span>()
+df_m.columns = [<span class="str">'_'</span>.<span class="fn">join</span>(c) <span class="kw">for</span> c <span class="kw">in</span> df_m.columns]</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 19 — PERFORMANCE ══════════════════ -->
+<div class="section" id="s19">
+  <div class="sec-head" style="background:var(--green-bg);border-color:var(--green-dim)">
+    <div class="sec-num" style="background:var(--green);color:#0a0a0a">19</div>
+    <div class="sec-title" style="color:var(--green)">Performance Optimization</div>
+    <span class="sec-tag" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-dim)">speed</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--green-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">memory &amp; dtype optimization</div>
+        <pre><span class="cm"># Category for low-cardinality strings</span>
+df[<span class="str">'gender'</span>] = df[<span class="str">'gender'</span>].<span class="fn">astype</span>(<span class="str">'category'</span>)
+
+<span class="cm"># Smaller numeric types</span>
+df[<span class="str">'age'</span>]   = df[<span class="str">'age'</span>].<span class="fn">astype</span>(<span class="str">'int8'</span>)
+df[<span class="str">'score'</span>] = df[<span class="str">'score'</span>].<span class="fn">astype</span>(<span class="str">'float32'</span>)
+
+<span class="cm"># Check memory usage</span>
+df.<span class="fn">memory_usage</span>(deep=<span class="kw">True</span>)
+
+<span class="cm"># Read only needed columns</span>
+df = pd.<span class="fn">read_csv</span>(<span class="str">'data.csv'</span>,
+                 usecols=[<span class="str">'name'</span>,<span class="str">'age'</span>])</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">speed tips</div>
+        <pre><span class="cm"># 1. Vectorized &gt;&gt; apply &gt;&gt; iterrows</span>
+df[<span class="str">'double'</span>] = df[<span class="str">'score'</span>] * <span class="num">2</span>    <span class="cm"># fast</span>
+
+<span class="cm"># 2. query() faster on large DFs</span>
+df.<span class="fn">query</span>(<span class="str">'age > 25 and score > 80'</span>)
+
+<span class="cm"># 3. eval() for arithmetic</span>
+df.<span class="fn">eval</span>(<span class="str">'result = score * 2 + age'</span>,
+        inplace=<span class="kw">True</span>)
+
+<span class="cm"># 4. Chunked reading for huge files</span>
+chunks = pd.<span class="fn">read_csv</span>(<span class="str">'big.csv'</span>,
+                      chunksize=<span class="num">10000</span>)
+result = pd.<span class="fn">concat</span>([process(c) <span class="kw">for</span> c <span class="kw">in</span> chunks])
+
+<span class="cm"># 5. If you must iterate, use itertuples</span>
+<span class="kw">for</span> row <span class="kw">in</span> df.<span class="fn">itertuples</span>():
+    print(row.name, row.score)</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 20 — READ/WRITE ══════════════════ -->
+<div class="section" id="s20">
+  <div class="sec-head" style="background:var(--teal-bg);border-color:var(--teal-dim)">
+    <div class="sec-num" style="background:var(--teal);color:#0a0a0a">20</div>
+    <div class="sec-title" style="color:var(--teal)">Reading &amp; Writing Data</div>
+    <span class="sec-tag" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-dim)">I/O</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--teal-dim)">
+    <div class="row">
+      <div class="cell">
+        <div class="clabel">reading</div>
+        <pre><span class="cm"># CSV</span>
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>)
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, sep=<span class="str">';'</span>)
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, index_col=<span class="str">'id'</span>)
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, usecols=[<span class="str">'a'</span>,<span class="str">'b'</span>])
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, nrows=<span class="num">100</span>)
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, skiprows=<span class="num">5</span>)
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, na_values=[<span class="str">'NA'</span>,<span class="str">'?'</span>])
+pd.<span class="fn">read_csv</span>(<span class="str">'file.csv'</span>, dtype={<span class="str">'age'</span>:int})
+
+<span class="cm"># Excel / JSON / SQL</span>
+pd.<span class="fn">read_excel</span>(<span class="str">'file.xlsx'</span>, sheet_name=<span class="str">'Sheet1'</span>)
+pd.<span class="fn">read_json</span>(<span class="str">'file.json'</span>)
+pd.<span class="fn">read_sql</span>(<span class="str">'SELECT * FROM tbl'</span>, conn)
+pd.<span class="fn">read_clipboard</span>()          <span class="cm"># from Excel</span>
+pd.<span class="fn">read_csv</span>(<span class="str">'https://url.com/data.csv'</span>)</pre>
+      </div>
+      <div class="cell">
+        <div class="clabel">writing</div>
+        <pre><span class="cm"># CSV</span>
+df.<span class="fn">to_csv</span>(<span class="str">'out.csv'</span>, index=<span class="kw">False</span>)
+df.<span class="fn">to_csv</span>(<span class="str">'out.csv'</span>, sep=<span class="str">'\t'</span>)
+
+<span class="cm"># Excel — single sheet</span>
+df.<span class="fn">to_excel</span>(<span class="str">'out.xlsx'</span>, index=<span class="kw">False</span>)
+df.<span class="fn">to_excel</span>(<span class="str">'out.xlsx'</span>, sheet_name=<span class="str">'Data'</span>)
+
+<span class="cm"># Excel — multiple sheets</span>
+<span class="kw">with</span> pd.<span class="fn">ExcelWriter</span>(<span class="str">'out.xlsx'</span>) <span class="kw">as</span> writer:
+    df1.<span class="fn">to_excel</span>(writer, sheet_name=<span class="str">'Sheet1'</span>)
+    df2.<span class="fn">to_excel</span>(writer, sheet_name=<span class="str">'Sheet2'</span>)
+
+<span class="cm"># JSON / SQL</span>
+df.<span class="fn">to_json</span>(<span class="str">'out.json'</span>, orient=<span class="str">'records'</span>)
+df.<span class="fn">to_sql</span>(<span class="str">'tbl'</span>, conn, if_exists=<span class="str">'replace'</span>)</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SECTION 21 — QUICK REF ══════════════════ -->
+<div class="section" id="s21">
+  <div class="sec-head" style="background:var(--bg3);border-color:var(--border2)">
+    <div class="sec-num" style="background:var(--border2);color:var(--muted)">21</div>
+    <div class="sec-title" style="color:var(--muted)">Quick Reference — Searchable Table</div>
+    <span class="sec-tag" style="background:var(--bg3);color:var(--hint);border:1px solid var(--border)">all methods</span>
+  </div>
+  <div class="sec-body" style="border-color:var(--border2)">
+    <div class="row full">
+      <div class="cell">
+        <div class="search-bar">
+          <input type="text" id="ref-search" placeholder="search methods, e.g. 'groupby', 'merge', 'missing'..." oninput="filterRef(this.value)">
+        </div>
+        <div style="overflow-x:auto;margin-top:10px">
+          <table class="mini-table" id="ref-table" style="table-layout:fixed;width:100%">
+            <tr><th style="width:30%">method</th><th style="width:14%">returns</th><th style="width:18%">category</th><th>use for</th></tr>
+            <tr data-kw="create dataframe dict list"><td>pd.DataFrame({...})</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--blue)">create</td><td class="muted">create from dict of lists</td></tr>
+            <tr data-kw="read csv file load"><td>pd.read_csv('file.csv')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--teal)">I/O</td><td class="muted">load CSV into DataFrame</td></tr>
+            <tr data-kw="read excel xlsx"><td>pd.read_excel('file.xlsx')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--teal)">I/O</td><td class="muted">load Excel file</td></tr>
+            <tr data-kw="save write csv output"><td>df.to_csv('out.csv')</td><td class="muted">None</td><td class="muted" style="color:var(--teal)">I/O</td><td class="muted">save to CSV</td></tr>
+            <tr data-kw="head tail first last rows preview"><td>df.head() / df.tail()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--teal)">explore</td><td class="muted">first/last N rows</td></tr>
+            <tr data-kw="info dtypes columns structure"><td>df.info()</td><td class="muted">None</td><td class="muted" style="color:var(--teal)">explore</td><td class="muted">column types, non-null counts</td></tr>
+            <tr data-kw="describe stats summary numeric"><td>df.describe()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--teal)">explore</td><td class="muted">statistical summary</td></tr>
+            <tr data-kw="shape rows columns size"><td>df.shape</td><td class="muted">tuple</td><td class="muted" style="color:var(--teal)">explore</td><td class="muted">number of rows and columns</td></tr>
+            <tr data-kw="select column access bracket"><td>df['col'] / df[['a','b']]</td><td class="muted">Series/DF</td><td class="muted" style="color:var(--purple)">select</td><td class="muted">select one or multiple columns</td></tr>
+            <tr data-kw="select dtype type filter columns"><td>df.select_dtypes()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--purple)">select</td><td class="muted">select columns by dtype</td></tr>
+            <tr data-kw="loc label row access"><td>df.loc[row, col]</td><td class="muted">scalar/DF</td><td class="muted" style="color:var(--coral)">access</td><td class="muted">label-based row/col access</td></tr>
+            <tr data-kw="iloc position index row access"><td>df.iloc[i, j]</td><td class="muted">scalar/DF</td><td class="muted" style="color:var(--coral)">access</td><td class="muted">position-based access</td></tr>
+            <tr data-kw="at iat fast scalar single cell"><td>df.at / df.iat</td><td class="muted">scalar</td><td class="muted" style="color:var(--coral)">access</td><td class="muted">fastest single cell access</td></tr>
+            <tr data-kw="filter boolean condition where"><td>df[df['col'] > 10]</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--red)">filter</td><td class="muted">boolean indexing</td></tr>
+            <tr data-kw="query filter string condition"><td>df.query('col > 10')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--red)">filter</td><td class="muted">string-based filtering</td></tr>
+            <tr data-kw="isin match list values filter"><td>df['col'].isin([...])</td><td class="muted">bool Series</td><td class="muted" style="color:var(--red)">filter</td><td class="muted">filter by value list</td></tr>
+            <tr data-kw="between range filter inclusive"><td>df['col'].between(a, b)</td><td class="muted">bool Series</td><td class="muted" style="color:var(--red)">filter</td><td class="muted">inclusive range filter</td></tr>
+            <tr data-kw="add column new calculated assign"><td>df['new'] = ... / assign()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--green)">modify</td><td class="muted">add new column</td></tr>
+            <tr data-kw="drop column remove delete"><td>df.drop(columns=[...])</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--green)">modify</td><td class="muted">remove columns or rows</td></tr>
+            <tr data-kw="sort values ascending descending order"><td>df.sort_values('col')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--blue)">sort</td><td class="muted">sort by column values</td></tr>
+            <tr data-kw="nlargest nsmallest top bottom fastest"><td>df.nlargest(n, 'col')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--blue)">sort</td><td class="muted">top N rows by column</td></tr>
+            <tr data-kw="rename column name label change"><td>df.rename(columns={...})</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--purple)">rename</td><td class="muted">rename columns</td></tr>
+            <tr data-kw="set index column row label"><td>df.set_index('col')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--purple)">index</td><td class="muted">set column as row index</td></tr>
+            <tr data-kw="reset index default 0 1 2"><td>df.reset_index()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--purple)">index</td><td class="muted">reset to default integer index</td></tr>
+            <tr data-kw="missing nan null isna isnull detect"><td>df.isnull() / df.isna()</td><td class="muted">bool DF</td><td class="muted" style="color:var(--amber)">missing</td><td class="muted">detect NaN values</td></tr>
+            <tr data-kw="drop missing nan rows remove"><td>df.dropna()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--amber)">missing</td><td class="muted">remove rows with NaN</td></tr>
+            <tr data-kw="fill missing nan fillna replace"><td>df.fillna(val)</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--amber)">missing</td><td class="muted">replace NaN with value</td></tr>
+            <tr data-kw="ffill bfill forward backward fill time"><td>df.ffill() / df.bfill()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--amber)">missing</td><td class="muted">forward/backward fill</td></tr>
+            <tr data-kw="astype cast convert type dtype"><td>df.astype(dtype)</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--teal)">types</td><td class="muted">change column data type</td></tr>
+            <tr data-kw="to_numeric safe parse number int float"><td>pd.to_numeric(df['col'])</td><td class="muted">Series</td><td class="muted" style="color:var(--teal)">types</td><td class="muted">safely convert to number</td></tr>
+            <tr data-kw="to_datetime parse date time convert"><td>pd.to_datetime(df['col'])</td><td class="muted">Series</td><td class="muted" style="color:var(--amber)">datetime</td><td class="muted">convert to datetime</td></tr>
+            <tr data-kw="dt year month day datetime extract"><td>df['date'].dt.year</td><td class="muted">Series</td><td class="muted" style="color:var(--amber)">datetime</td><td class="muted">extract datetime components</td></tr>
+            <tr data-kw="resample time groupby frequency monthly"><td>df.resample('M').sum()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--amber)">datetime</td><td class="muted">time-frequency aggregation</td></tr>
+            <tr data-kw="string str upper lower strip contains"><td>df['col'].str.upper()</td><td class="muted">Series</td><td class="muted" style="color:var(--pink)">strings</td><td class="muted">vectorized string ops</td></tr>
+            <tr data-kw="string contains search find regex"><td>df['col'].str.contains()</td><td class="muted">bool Series</td><td class="muted" style="color:var(--pink)">strings</td><td class="muted">string/regex search</td></tr>
+            <tr data-kw="groupby aggregate group split apply"><td>df.groupby('col').agg()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--pink)">groupby</td><td class="muted">group and aggregate</td></tr>
+            <tr data-kw="transform groupby same index add column"><td>groupby.transform()</td><td class="muted">Series</td><td class="muted" style="color:var(--pink)">groupby</td><td class="muted">group stats keeping all rows</td></tr>
+            <tr data-kw="filter groupby keep remove groups"><td>groupby.filter(fn)</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--pink)">groupby</td><td class="muted">keep/drop entire groups</td></tr>
+            <tr data-kw="concat stack merge combine join"><td>pd.concat([df1, df2])</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--coral)">combine</td><td class="muted">stack DataFrames vertically</td></tr>
+            <tr data-kw="merge join sql inner left outer on key"><td>pd.merge(df1, df2, on='id')</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--coral)">combine</td><td class="muted">SQL-style join on column</td></tr>
+            <tr data-kw="pivot_table crosstab aggregate reshape"><td>pd.pivot_table(df,...)</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--cyan)">pivot</td><td class="muted">pivot with aggregation</td></tr>
+            <tr data-kw="melt unpivot wide long format reshape"><td>df.melt(id_vars=[...])</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--cyan)">pivot</td><td class="muted">wide to long format</td></tr>
+            <tr data-kw="apply lambda custom function column row"><td>df['col'].apply(fn)</td><td class="muted">Series</td><td class="muted" style="color:var(--orange)">apply</td><td class="muted">custom per-element function</td></tr>
+            <tr data-kw="map replace dict substitute values"><td>df['col'].map(dict)</td><td class="muted">Series</td><td class="muted" style="color:var(--orange)">apply</td><td class="muted">value substitution via dict</td></tr>
+            <tr data-kw="rolling window moving average mean smooth"><td>df['col'].rolling(7).mean()</td><td class="muted">Series</td><td class="muted" style="color:var(--blue)">window</td><td class="muted">rolling window stats</td></tr>
+            <tr data-kw="expanding cumulative growing window sum"><td>df['col'].expanding().sum()</td><td class="muted">Series</td><td class="muted" style="color:var(--blue)">window</td><td class="muted">growing window (cumulative)</td></tr>
+            <tr data-kw="cumsum cumulative total running"><td>df['col'].cumsum()</td><td class="muted">Series</td><td class="muted" style="color:var(--blue)">window</td><td class="muted">running cumulative total</td></tr>
+            <tr data-kw="ewm exponential moving average weight"><td>df['col'].ewm(span=7).mean()</td><td class="muted">Series</td><td class="muted" style="color:var(--blue)">window</td><td class="muted">exponentially weighted avg</td></tr>
+            <tr data-kw="duplicates drop remove unique dedupe"><td>df.drop_duplicates()</td><td class="muted">DataFrame</td><td class="muted" style="color:var(--red)">clean</td><td class="muted">remove duplicate rows</td></tr>
+            <tr data-kw="value counts frequency unique count"><td>df['col'].value_counts()</td><td class="muted">Series</td><td class="muted" style="color:var(--teal)">explore</td><td class="muted">frequency of each value</td></tr>
+            <tr data-kw="multiindex multi level groupby complex"><td>pd.MultiIndex.from_arrays()</td><td class="muted">MultiIndex</td><td class="muted" style="color:var(--purple)">advanced</td><td class="muted">create hierarchical index</td></tr>
+            <tr data-kw="performance category dtype memory optimize"><td>col.astype('category')</td><td class="muted">Series</td><td class="muted" style="color:var(--green)">performance</td><td class="muted">memory-efficient string type</td></tr>
+            <tr data-kw="interpolate fill linear smooth missing"><td>df['col'].interpolate()</td><td class="muted">Series</td><td class="muted" style="color:var(--amber)">missing</td><td class="muted">fill gaps by interpolation</td></tr>
+          </table>
+        </div>
+        <div id="no-results" style="text-align:center;padding:24px;font-family:var(--mono);font-size:12px;color:var(--hint)">No methods found for that query</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">pandas · dataframe · complete reference · 21 sections · 55+ methods</div>
+</div>
+
+<div id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+function goTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function showProp(name,val,desc){
+  const r=document.getElementById('prop-result');
+  r.innerHTML='<span style="color:var(--teal)">df.'+name+'</span> <span style="color:var(--hint)">→</span> <span style="color:var(--amber);font-weight:600">'+val+'</span><br><span style="color:var(--muted);font-size:10px">'+desc+'</span>';
+  r.style.borderColor='var(--teal-dim)';
+  setTimeout(()=>r.style.borderColor='var(--border)',1500);
+}
+
+const joinData={
+  inner:{
+    title:'INNER JOIN — only rows with matching id in BOTH',
+    rows:[
+      {c:true,t:'1 | Alice | HR'},
+      {c:true,t:'2 | Bob   | IT'},
+      {c:false,t:'(id=3 Charlie dropped — no match in df2)'},
+      {c:false,t:'(id=4 Finance dropped — no match in df1)'}
+    ]
+  },
+  left:{
+    title:'LEFT JOIN — all rows from df1, NaN where no match',
+    rows:[
+      {c:true,t:'1 | Alice   | HR'},
+      {c:true,t:'2 | Bob     | IT'},
+      {c:false,t:'3 | Charlie | NaN  ← kept from left, no dept match'}
+    ]
+  },
+  right:{
+    title:'RIGHT JOIN — all rows from df2, NaN where no match',
+    rows:[
+      {c:true,t:'1 | Alice | HR'},
+      {c:true,t:'2 | Bob   | IT'},
+      {c:false,t:'NaN | NaN | Finance  ← kept from right, no emp match'}
+    ]
+  },
+  outer:{
+    title:'OUTER JOIN — all rows from both, NaN where no match',
+    rows:[
+      {c:true,t:'1 | Alice   | HR'},
+      {c:true,t:'2 | Bob     | IT'},
+      {c:false,t:'3 | Charlie | NaN'},
+      {c:false,t:'4 | NaN     | Finance'}
+    ]
+  }
+};
+
+function showJoin(type,btn){
+  document.querySelectorAll('.join-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const d=joinData[type];
+  const res=document.getElementById('join-result');
+  const colors={inner:'var(--teal)',left:'var(--blue)',right:'var(--purple)',outer:'var(--amber)'};
+  res.innerHTML='<div class="live-title">'+d.title+'</div>'+
+    '<div style="font-family:var(--mono);font-size:11px">'+
+    '<div style="color:var(--hint);margin-bottom:4px">id | name | department</div>'+
+    d.rows.map(r=>'<div style="color:'+(r.c?colors[type]:'var(--muted)')+';margin-bottom:2px">'+r.t+'</div>').join('')+
+    '</div>';
+}
+
+function filterRef(q){
+  const rows=document.querySelectorAll('#ref-table tr[data-kw]');
+  const kw=q.toLowerCase().trim();
+  let found=0;
+  rows.forEach(r=>{
+    const text=(r.textContent+' '+r.dataset.kw).toLowerCase();
+    const show=!kw||text.includes(kw);
+    r.style.display=show?'':'none';
+    if(show)found++;
+  });
+  document.getElementById('no-results').style.display=found?'none':'block';
+}
+
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}
+  });
+},{threshold:0.06});
+
+document.querySelectorAll('.section').forEach((el,i)=>{
+  el.style.animationDelay=(i*0.04)+'s';
+  observer.observe(el);
+});
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrolltop').classList.toggle('visible',window.scrollY>400);
+});
+</script>
+</body>
+</html>
